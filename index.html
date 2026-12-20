@@ -1,363 +1,207 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <title>Kalkulator Transaksi & Legalitas Properti</title>
-    
-    
-    
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="styles.css?v=9">
+<title>Kalkulator Transaksi &amp; Legalitas Properti</title>
 </head>
-
 <body>
+<header class="top no-print">
+  
+  <div class="top-in">
+    <div class="brand">
+      
+      <div><h1>Kalkulator Transaksi &amp; Legalitas Properti</h1><p class="sub">Hitung penerimaan bersih vendor dan total yang disiapkan buyer, untuk tanah yang diturunwariskan maupun yang legalitasnya sudah beres.</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-light" onclick="copyWA()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Salin untuk WhatsApp</button>
+      <button class="btn btn-ghost-l" onclick="cetak()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Cetak</button>
+      <p class="autosave" id="autosaveNote">Perubahan tersimpan otomatis di perangkat ini</p>
+    </div>
+  </div>
+</header>
 
-    <header class="top no-print">
-        <svg class="blueprint" viewBox="0 0 420 190" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true">
-            <rect x="120" y="72" width="180" height="86" rx="4" />
-            <polygon points="102,76 210,18 318,76" />
-            <rect x="192" y="116" width="36" height="42" />
-            <rect x="140" y="94" width="38" height="28" />
-            <rect x="242" y="94" width="38" height="28" />
-            <circle cx="210" cy="88" r="74" stroke-dasharray="5 6" />
-            <circle cx="210" cy="88" r="96" stroke-dasharray="2 7" />
-            <path d="M120 176h180M120 168v16M300 168v16" stroke="#ffd166" />
-            <path d="M64 72h44M312 72h44" stroke-dasharray="4 4" />
-            <path d="M48 156h58M48 150v12M106 150v12" stroke-dasharray="4 4" />
-            <circle cx="356" cy="42" r="20" />
-            <path d="M356 28v28M342 42h28" stroke="#ffd166" />
-        </svg>
-        <div class="top-in">
-            <div class="brand">
-                <div class="mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M3 21h18" />
-                        <path d="M5 21v-8" />
-                        <path d="M9.5 21v-8" />
-                        <path d="M14.5 21v-8" />
-                        <path d="M19 21v-8" />
-                        <path d="m12 3 9 5H3z" />
-                    </svg>
-                </div>
-                <div>
-                    <h1>Kalkulator Transaksi &amp; Legalitas Properti</h1>
-                    <p class="sub">Harga, pajak, turun waris pra-AJB, fee agen, net vendor, dan modal buyer all-in</p>
-                </div>
-            </div>
-            <div class="top-actions">
-                <button class="btn btn-light" onclick="copyWA()">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="9" y="9" width="12" height="12" rx="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                    </svg>
-                    Salin ringkasan WhatsApp
-                </button>
-                <button class="btn btn-ghost-l" onclick="window.print()">
-                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M6 9V2h12v7" />
-                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                        <rect x="6" y="14" width="12" height="8" />
-                    </svg>
-                    Cetak / PDF
-                </button>
-                <p class="autosave" id="autosaveNote">Perubahan tersimpan otomatis di perangkat ini</p>
-            </div>
+<main class="wrap">
+  <div id="warnMargin" class="warn" role="alert"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span id="warnText"></span></div>
+
+  <div class="layout">
+    <aside class="side no-print">
+
+      <section class="card jalurcard">
+        <h2> Jalur transaksi</h2>
+        <p class="note">Pilih kondisi legalitas tanah. Ini menentukan biaya mana yang dihitung.</p>
+        <div class="seg besar" id="jalurMode" role="tablist" aria-label="Jalur transaksi">
+          <button onclick="setJalur('waris',this)"><b>Turun Waris</b><small>Pra-AJB + PBB</small></button>
+          <button class="active" onclick="setJalur('beres',this)"><b>Legalitas Beres</b><small>Tinggal AJB di PPAT</small></button>
         </div>
-    </header>
+        <div id="jalurInfo" class="jalurinfo beres"></div>
+      </section>
 
-    <main class="wrap">
-        <div id="warnMargin" class="warn" role="alert">
-            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-                <path d="M12 9v4" />
-                <path d="M12 17h.01" />
-            </svg>
-            <span id="warnText"></span>
+      <section class="card">
+        <h2> Data properti dan harga</h2>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="luas">Luas tanah (m²)</label><input id="luas" class="inp numin" data-fmt="int" inputmode="numeric"></div>
+          <div class="field"><label class="lbl" for="njop">NJOP per m² (Rp)</label><div class="rp"><span>Rp</span><input id="njop" class="inp money" inputmode="numeric"></div><p class="hint">Dari SPPT PBB</p></div>
         </div>
+        <div class="field"><label class="lbl" for="hargaM2">Harga jual per m² (Rp)</label><div class="rp"><span>Rp</span><input id="hargaM2" class="inp money" inputmode="numeric"></div><input id="hargaSlider" type="range" min="50000" max="1000000" step="5000" aria-label="Harga jual per meter persegi"><div class="range-ends"><span>Rp50.000</span><span>Rp1.000.000</span></div></div>
+        <div class="callout"><span class="k">Total harga jual (gross)</span><span class="v" id="grossMini">—</span></div>
+        <p class="hint">Nilai NJOP total: <b id="njopTotalMini" class="num" style="white-space:normal">—</b></p>
+      </section>
 
-        <div class="layout">
-            <!-- INPUT -->
-            <aside class="side no-print">
-                <section class="card">
-                    <h2><span class="step">1</span> Data properti dan harga</h2>
-                    <div class="grid2">
-                        <div class="field"><label class="lbl" for="luas">Luas tanah (m²)</label><input id="luas"
-                                class="inp numin" data-fmt="int" inputmode="numeric"></div>
-                        <div class="field"><label class="lbl" for="njop">NJOP per m² (Rp)</label>
-                            <div class="rp"><span>Rp</span><input id="njop" class="inp money" inputmode="numeric"></div>
-                            <p class="hint">Dari SPPT PBB</p>
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label class="lbl" for="hargaM2">Harga jual per m² (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="hargaM2" class="inp money" inputmode="numeric"></div>
-                        <input id="hargaSlider" type="range" min="50000" max="1000000" step="5000"
-                            aria-label="Harga jual per meter persegi">
-                        <div class="range-ends"><span>Rp50.000</span><span>Rp1.000.000</span></div>
-                    </div>
-                    <div class="callout"><span class="k">Total harga jual (gross)</span><span class="v"
-                            id="grossMini">—</span>
-                    </div>
-                    <p class="hint">Nilai NJOP total: <b id="njopTotalMini" class="num" style="white-space:normal">—</b>
-                    </p>
-                </section>
-
-                <section class="card">
-                    <h2><span class="step">2</span> Pengaturan vendor dan agen</h2>
-                    <div class="field"><label class="lbl" for="targetNet">Target bersih (net) vendor</label>
-                        <div class="rp"><span>Rp</span><input id="targetNet" class="inp money" inputmode="numeric">
-                        </div>
-                    </div>
-                    <div class="grid2">
-                        <div class="field"><label class="lbl" for="feePct">Fee agen (%)</label>
-                            <div class="suf"><input id="feePct" class="inp numin" data-fmt="pct"
-                                    inputmode="decimal"><span>%</span>
-                            </div>
-                        </div>
-                        <div class="field"><label class="lbl" for="pphPct">PPh final penjual (%)</label>
-                            <div class="suf"><input id="pphPct" class="inp numin" data-fmt="pct"
-                                    inputmode="decimal"><span>%</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tglrow">
-                        <button id="tglTurunWaris" class="tgl on" onclick="toggleWaris()"
-                            aria-label="Biaya turun waris ditanggung vendor"></button>
-                        <div>
-                            <p class="t">Biaya turun waris &amp; PBB ditanggung dari margin / vendor</p>
-                            <p class="d" id="tglDesc">Aktif: biaya pra-AJB dipotong dari harga deal sebelum net dan
-                                margin dihitung.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <h2><span class="step">3</span> Biaya legalitas pra-AJB</h2>
-                    <p class="note">BPHTB waris dan PNBP BPN dihitung otomatis dari NJOP.</p>
-                    <div class="field"><label class="lbl" for="pbb">Tunggakan PBB + denda (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="pbb" class="inp money" inputmode="numeric"></div>
-                    </div>
-                    <div class="field"><label class="lbl" for="npopWar">NPOPTKP waris daerah (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="npopWar" class="inp money" inputmode="numeric"></div>
-                    </div>
-                    <div class="field"><label class="lbl" for="jasaWar">Jasa notaris / PPAT turun waris (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="jasaWar" class="inp money" inputmode="numeric"></div>
-                    </div>
-                    <div class="field"><label class="lbl" for="skw">SKW, cek sertifikat &amp; administrasi (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="skw" class="inp money" inputmode="numeric"></div>
-                    </div>
-                    <div class="mini">
-                        <div class="row"><span class="lab">BPHTB waris (5%)</span><span class="num"
-                                id="miniBphtbWar">—</span></div>
-                        <div class="row"><span class="lab">PNBP balik nama waris</span><span class="num"
-                                id="miniPnbpWar">—</span>
-                        </div>
-                        <div class="tot"><span>Total turun waris &amp; PBB</span><span class="num"
-                                id="miniTotalWar">—</span></div>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <h2><span class="step">4</span> Biaya sisi pembeli (buyer)</h2>
-                    <div class="field"><label class="lbl" for="npopJb">NPOPTKP jual-beli daerah (Rp)</label>
-                        <div class="rp"><span>Rp</span><input id="npopJb" class="inp money" inputmode="numeric"></div>
-                    </div>
-                    <div class="field">
-                        <label class="lbl">Biaya AJB / jasa PPAT pembeli</label>
-                        <div class="seg" id="ajbMode">
-                            <button class="active" onclick="setAjbMode('pct',this)">Persentase %</button>
-                            <button onclick="setAjbMode('rp',this)">Nominal tetap</button>
-                        </div>
-                    </div>
-                    <div id="ajbPctWrap" class="field">
-                        <div class="suf"><input id="ajbPct" class="inp numin" data-fmt="pct" inputmode="decimal"><span>%
-                                dari harga
-                                deal</span></div>
-                    </div>
-                    <div id="ajbRpWrap" class="field" hidden>
-                        <div class="rp"><span>Rp</span><input id="ajbRp" class="inp money" inputmode="numeric"></div>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <h2><span class="step">5</span> Penyimpanan</h2>
-                    <p class="note">Isian terakhir tersimpan otomatis di perangkat ini. Simpan juga sebagai skenario
-                        bernama untuk
-                        dibandingkan nanti.</p>
-                    <label class="lbl" for="scnName">Nama skenario</label>
-                    <div style="display:flex;gap:8px">
-                        <input id="scnName" class="inp" placeholder="Mis. Penawaran awal" maxlength="60"
-                            style="flex:1;min-width:0">
-                        <button class="btn btn-dark" onclick="saveScenario()" style="flex:none">
-                            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
-                                <path d="M17 21v-8H7v8" />
-                                <path d="M7 3v5h8" />
-                            </svg>
-                            Simpan
-                        </button>
-                    </div>
-                    <div id="scnList" class="scn-list"></div>
-                    <button class="btn btn-line" onclick="resetDefault()"
-                        style="width:100%;justify-content:center;margin-top:16px">
-                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                            <path d="M3 3v5h5" />
-                        </svg>
-                        Reset ke default
-                    </button>
-                </section>
-            </aside>
-
-
-            <div class="outcol" style="display:grid;gap:16px">
-                <div class="kpis">
-                    <div class="kpi">
-                        <p class="k">Total harga jual (gross)</p>
-                        <p class="v" id="kpiGross">—</p>
-                        <p class="s" id="kpiGrossSub">—</p>
-                    </div>
-                    <div class="kpi">
-                        <p class="k">Uang bersih vendor (aktual)</p>
-                        <p class="v" id="kpiNet">—</p>
-                        <p class="s" id="kpiNetSub">—</p>
-                    </div>
-                    <div class="kpi">
-                        <p class="k">Fee agen + sisa margin</p>
-                        <p class="v" id="kpiFeeMargin">—</p>
-                        <p class="s" id="kpiFeeSub">—</p>
-                    </div>
-                    <div class="kpi">
-                        <p class="k">Modal buyer all-in</p>
-                        <p class="v" id="kpiAllIn">—</p>
-                        <p class="s">Sampai SHM jadi</p>
-                    </div>
-                </div>
-
-                <section class="card comp">
-                    <h3>Komposisi harga deal</h3>
-                    <p class="note">Ke mana setiap rupiah dari harga deal pergi — ini yang Anda jelaskan ke vendor dan
-                        buyer.
-                        *Sisa margin adalah bagian dari net vendor, bukan tambahan di luar bar.</p>
-                    <div class="bar" id="compBar" role="img" aria-label="Diagram komposisi harga deal"></div>
-                    <div class="legend" id="compLegend"></div>
-                </section>
-
-                <div class="tabs no-print" role="tablist">
-                    <button class="tab-btn active" data-tab="agen" onclick="showTab('agen',this)">Ringkasan agen
-                        (internal)</button>
-                    <button class="tab-btn" data-tab="vendor" onclick="showTab('vendor',this)">Laporan vendor</button>
-                    <button class="tab-btn" data-tab="buyer" onclick="showTab('buyer',this)">Laporan buyer</button>
-                </div>
-
-                <section id="tab-agen" class="card panel tab-panel">
-                    <h3>Ringkasan agen <span class="badge">Internal — jangan diteruskan ke klien</span></h3>
-                    <div id="agenRows" style="margin-top:8px"></div>
-                    <div class="twocol">
-                        <div class="tile green">
-                            <p class="k">Sisa margin / profit agen</p>
-                            <p class="v num" id="agenMargin">—</p>
-                            <p class="s" id="agenMarginNote"></p>
-                        </div>
-                        <div class="tile dark">
-                            <p class="k">Harga jual minimal (bottom price)</p>
-                            <p class="v num" id="agenBottom">—</p>
-                            <p class="s" id="agenBottomSub"></p>
-                        </div>
-                    </div>
-                    <div class="detailbox">
-                        <p class="dh">Rincian biaya turun waris &amp; PBB</p>
-                        <div id="agenWarisDetail"></div>
-                    </div>
-                </section>
-
-                <section id="tab-vendor" class="card panel tab-panel" hidden>
-                    <h3>Laporan untuk vendor</h3>
-                    <p class="psub">Rincian penerimaan bersih pemilik tanah setelah pajak dan biaya legalitas.</p>
-                    <div id="vendorRows" style="margin-top:8px"></div>
-                    <div class="bigbox greenbox"><span class="k">Total uang bersih diterima vendor</span><span class="v"
-                            id="vendorNet">—</span></div>
-                    <p id="vendorNote" style="font-size:13px;color:var(--ink2);margin-top:12px"></p>
-                </section>
-
-                <section id="tab-buyer" class="card panel tab-panel" hidden>
-                    <h3>Laporan untuk buyer</h3>
-                    <p class="psub">Estimasi total dana yang disiapkan pembeli sampai SHM balik nama.</p>
-                    <div id="buyerRows" style="margin-top:8px"></div>
-                    <div class="bigbox amberbox"><span class="k">Total dana siap bayar (all-in)</span><span class="v"
-                            id="buyerAllIn">—</span></div>
-                    <p id="buyerNote" style="font-size:13px;color:var(--ink2);margin-top:12px"></p>
-                </section>
-
-                <div class="actions no-print">
-                    <button class="btn btn-dark grow" onclick="copyWA()">
-                        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="9" width="12" height="12" rx="2" />
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>
-                        Salin ringkasan WhatsApp (tab aktif)
-                    </button>
-                    <button class="btn btn-white" onclick="window.print()">Cetak / PDF</button>
-                    <button class="btn btn-white" onclick="resetDefault()">Reset</button>
-                </div>
-
-                <p class="foot" style="margin-bottom:88px">Catatan: angka BPHTB dan PNBP adalah estimasi awal dengan
-                    tarif 5%
-                    untuk BPHTB dan NJOP dibagi 1.000 untuk PNBP. Nilai resmi mengikuti validasi Bapenda dan BPN
-                    setempat, NJOP
-                    pada SPPT PBB tahun berjalan, serta ketentuan NPOPTKP daerah yang berlaku. Periksa kembali data
-                    sertifikat dan
-                    riwayat pajak sebelum transaksi. Data yang disimpan hanya berada di perangkat ini (localStorage
-                    browser),
-                    bukan dikirim ke server mana pun.</p>
-
-                <nav class="bottomnav no-print" aria-label="Navigasi cepat">
-                    <button class="primary active" data-nav="home" onclick="navKe('home',this)"><svg viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" />
-                        </svg>Beranda</button>
-                    <button data-nav="input" onclick="navKe('input',this)"><svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20h9" />
-                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                        </svg>Input</button>
-                    <button data-nav="laporan" onclick="navKe('laporan',this)"><svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                            <path d="M14 2v6h6" />
-                            <path d="M16 13H8M16 17H8M10 9H8" />
-                        </svg>Laporan</button>
-                    <button data-nav="wa" onclick="navKe('wa',this)"><svg viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="9" width="12" height="12" rx="2" />
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>WhatsApp</button>
-                </nav>
-                <footer
-                    style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between">
-                    <span>© 2026 <b style="color:var(--ink2)">Fakhri (OSDY)</b>. Hak cipta dilindungi
-                        undang-undang.</span>
-                    <span>Kalkulator Transaksi &amp; Legalitas Properti — seluruh hak cipta atas desain dan isinya
-                        berada pada
-                        Fakhri (OSDY).</span>
-                </footer>
-            </div>
+      <section class="card">
+        <h2> Pengaturan vendor dan agen</h2>
+        <div class="field"><label class="lbl" for="targetNet">Target bersih (net) vendor</label><div class="rp"><span>Rp</span><input id="targetNet" class="inp money" inputmode="numeric"></div></div>
+        <div class="grid2">
+          <div class="field"><label class="lbl" for="feePct">Fee agen (%)</label><div class="suf"><input id="feePct" class="inp numin" data-fmt="pct" inputmode="decimal"><span>%</span></div></div>
+          <div class="field"><label class="lbl" for="pphPct">PPh final penjual (%)</label><div class="suf"><input id="pphPct" class="inp numin" data-fmt="pct" inputmode="decimal"><span>%</span></div></div>
         </div>
-    </main>
+        <div class="tglrow" id="warisToggleRow">
+          <button id="tglTurunWaris" class="tgl on" onclick="toggleWaris()" aria-label="Biaya turun waris ditanggung vendor"></button>
+          <div><p class="t">Biaya turun waris &amp; PBB ditanggung dari margin / vendor</p><p class="d" id="tglDesc">Aktif: biaya pra-AJB dipotong dari harga deal sebelum net dan margin dihitung.</p></div>
+        </div>
+      </section>
 
-    <div id="toast" role="status"></div>
+      <section class="card" id="cardWaris">
+        <h2> Biaya legalitas pra-AJB</h2>
+        <p class="note" id="warisNote">BPHTB waris dan PNBP BPN dihitung otomatis dari NJOP.</p>
+        <div id="warisFields">
+          <div class="field"><label class="lbl" for="pbb">Tunggakan PBB + denda (Rp)</label><div class="rp"><span>Rp</span><input id="pbb" class="inp money" inputmode="numeric"></div></div>
+          <div class="field"><label class="lbl" for="npopWar">NPOPTKP waris daerah (Rp)</label><div class="rp"><span>Rp</span><input id="npopWar" class="inp money" inputmode="numeric"></div></div>
+          <div class="field"><label class="lbl" for="jasaWar">Jasa notaris / PPAT turun waris (Rp)</label><div class="rp"><span>Rp</span><input id="jasaWar" class="inp money" inputmode="numeric"></div></div>
+          <div class="field"><label class="lbl" for="skw">SKW, cek sertifikat &amp; administrasi (Rp)</label><div class="rp"><span>Rp</span><input id="skw" class="inp money" inputmode="numeric"></div></div>
+        </div>
+        <div class="mini"><div class="row"><span class="lab">BPHTB waris (5%)</span><span class="num" id="miniBphtbWar">—</span></div><div class="row"><span class="lab">PNBP balik nama waris</span><span class="num" id="miniPnbpWar">—</span></div><div class="tot"><span>Total turun waris &amp; PBB</span><span class="num" id="miniTotalWar">—</span></div></div>
+      </section>
 
-    <script src="script.js"></script>
+      <section class="card">
+        <h2> Transaksi di PPAT / Notaris (AJB)</h2>
+        <p class="note">Berlaku di kedua jalur: saat AJB ditandatangani, vendor menerima bersih dan buyer membayar all-in.</p>
+        <div class="field"><label class="lbl" for="npopJb">NPOPTKP jual-beli daerah (Rp)</label><div class="rp"><span>Rp</span><input id="npopJb" class="inp money" inputmode="numeric"></div></div>
+        <div class="field"><label class="lbl">Biaya AJB / jasa PPAT</label>
+          <div class="seg" id="ajbMode"><button class="active" onclick="setAjbMode('pct',this)">Persentase %</button><button onclick="setAjbMode('rp',this)">Nominal tetap</button></div>
+        </div>
+        <div id="ajbPctWrap" class="field"><div class="suf"><input id="ajbPct" class="inp numin" data-fmt="pct" inputmode="decimal"><span>% dari harga deal</span></div></div>
+        <div id="ajbRpWrap" class="field" hidden><div class="rp"><span>Rp</span><input id="ajbRp" class="inp money" inputmode="numeric"></div></div>
+        <div class="field"><label class="lbl">Biaya AJB ditanggung</label>
+          <div class="seg" id="ajbBearer"><button class="active" onclick="setBearer('buyer',this)">Buyer</button><button onclick="setBearer('vendor',this)">Vendor</button><button onclick="setBearer('split',this)">Bagi dua 50:50</button></div>
+          <p class="hint" id="bearerHint">Dipotong terpisah dari harga — tidak mengurangi net vendor.</p>
+        </div>
+        <div class="field"><label class="lbl" for="biayaLain">Biaya PPAT / BPN lain (opsional, Rp)</label><div class="rp"><span>Rp</span><input id="biayaLain" class="inp money" inputmode="numeric"></div><p class="hint">Mis. cek sertifikat, roya, peningkatan hak — masuk ke hitungan PPAT &amp; all-in buyer bila buyer menanggung.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Cek BPHTB pembeli</h2>
+        <p class="note">BPHTB = tarif × (harga transaksi atau NJOP, mana yang lebih tinggi − NPOPTKP). NPOPTKP memakai isian di kartu Transaksi PPAT.</p>
+        <div class="field"><label class="lbl" for="bphtbPct">Tarif BPHTB (%)</label><div class="suf"><input id="bphtbPct" class="inp numin" data-fmt="pct" inputmode="decimal" placeholder="5"><span>%</span></div><p class="hint">Kosong = 5% (ketik manual bila tarif daerah berbeda)</p></div>
+        <div class="field" style="margin-top:14px"><label class="lbl" for="bphtbTest">Coba harga transaksi lain (Rp)</label><div class="rp"><span>Rp</span><input id="bphtbTest" class="inp money" inputmode="numeric"></div><p class="hint">Opsional — untuk melihat BPHTB bila harga deal berubah</p></div>
+        <div class="mini">
+          <div class="row"><span class="lab">Dasar pengenaan (tertinggi)</span><span class="num" id="bphtbDasar">—</span></div>
+          <div class="row"><span class="lab">NPOPTKP</span><span class="num" id="bphtbNpop">—</span></div>
+          <div class="row"><span class="lab">NPOP kena pajak</span><span class="num" id="bphtbKena">—</span></div>
+          <div class="tot"><span>BPHTB terutang</span><span class="num" id="bphtbNilai">—</span></div>
+        </div>
+        <div class="testout"><span class="k">Hasil coba harga transaksi</span><span class="v" id="bphtbTestOut">—</span></div>
+      </section>
+
+      <section class="card">
+        <h2> Penyimpanan</h2>
+        <p class="note">Isian terakhir tersimpan otomatis di perangkat ini. Simpan juga sebagai skenario bernama untuk dibandingkan nanti.</p>
+        <label class="lbl" for="scnName">Nama skenario</label>
+        <div style="display:flex;gap:8px"><input id="scnName" class="inp" placeholder="Mis. Penawaran awal" maxlength="60" style="flex:1;min-width:0"><button class="btn btn-dark" onclick="saveScenario()" style="flex:none">Simpan</button></div>
+        <div id="scnList" class="scn-list"></div>
+        <button class="btn btn-line" onclick="resetDefault()" style="width:100%;justify-content:center;margin-top:16px">Reset ke default</button>
+      </section>
+    </aside>
+
+    <div class="outcol">
+      <div class="kpis">
+        <div class="kpi"><p class="k">Total harga jual (gross)</p><p class="v" id="kpiGross">—</p><p class="s" id="kpiGrossSub">—</p></div>
+        <div class="kpi"><p class="k">Vendor terima bersih</p><p class="v" id="kpiNet">—</p><p class="s" id="kpiNetSub">—</p></div>
+        <div class="kpi"><p class="k">Fee agen + sisa margin</p><p class="v" id="kpiFeeMargin">—</p><p class="s" id="kpiFeeSub">—</p></div>
+        <div class="kpi"><p class="k">Buyer siapkan all-in</p><p class="v" id="kpiAllIn">—</p><p class="s">Sampai SHM jadi</p></div>
+      </div>
+
+      <section class="card comp">
+        <h3 id="compTitle">Komposisi harga deal</h3>
+        <p class="note" id="compNote">Ke mana setiap rupiah dari harga deal pergi.</p>
+        <div class="bar" id="compBar" role="img" aria-label="Diagram komposisi harga deal"></div>
+        <div class="legend" id="compLegend"></div>
+      </section>
+
+      <div class="tabs no-print" role="tablist">
+        <button class="tab-btn active" data-tab="agen" onclick="showTab('agen',this)">Agen</button>
+        <button class="tab-btn" data-tab="vendor" onclick="showTab('vendor',this)">Vendor</button>
+        <button class="tab-btn" data-tab="buyer" onclick="showTab('buyer',this)">Buyer</button>
+        <button class="tab-btn" data-tab="ppat" onclick="showTab('ppat',this)">PPAT / Notaris</button>
+      </div>
+
+      <section id="tab-agen" class="card panel tab-panel">
+        <h3>Ringkasan agen</h3><p class="psub">Hanya untuk Anda. Jangan diteruskan ke vendor atau buyer.</p>
+        <div id="agenRows" style="margin-top:8px"></div>
+        <div class="twocol">
+          <div class="tile green"><p class="k">Sisa margin agen</p><p class="v num" id="agenMargin">—</p><p class="s" id="agenMarginNote"></p></div>
+          <div class="tile dark"><p class="k">Harga jual minimal</p><p class="v num" id="agenBottom">—</p><p class="s" id="agenBottomSub"></p></div>
+        </div>
+        <div class="detailbox" id="agenWarisBox"><p class="dh" id="agenWarisTitle">Rincian biaya turun waris &amp; PBB</p><div id="agenWarisDetail"></div></div>
+      </section>
+
+      <section id="tab-vendor" class="card panel tab-panel" hidden>
+        <h3>Laporan untuk vendor</h3><p class="psub">Rincian penerimaan bersih pemilik tanah setelah pajak dan biaya legalitas.</p>
+        <div id="vendorRows" style="margin-top:8px"></div>
+        <div class="bigbox greenbox"><span class="k">Total uang bersih diterima vendor</span><span class="v" id="vendorNet">—</span></div>
+        <p id="vendorNote" style="font-size:13px;color:var(--ink2);margin-top:12px"></p>
+      </section>
+
+      <section id="tab-buyer" class="card panel tab-panel" hidden>
+        <h3>Laporan untuk buyer</h3><p class="psub">Estimasi total dana yang disiapkan pembeli sampai SHM balik nama.</p>
+        <div id="buyerRows" style="margin-top:8px"></div>
+        <div class="detailbox"><p class="dh">Rincian perhitungan BPHTB pembeli</p><div id="buyerBphtb"></div></div>
+        <div class="bigbox amberbox"><span class="k">Total yang disiapkan buyer</span><span class="v" id="buyerAllIn">—</span></div>
+        <p id="buyerNote" style="font-size:13px;color:var(--ink2);margin-top:12px"></p>
+      </section>
+
+      <section id="tab-ppat" class="card panel tab-panel" hidden>
+        <h3>Rekapan untuk PPAT / Notaris</h3><p class="psub">Yang ditandatangani &amp; disetor saat AJB — cocok untuk diteruskan ke kantor PPAT.</p>
+        <div id="ppatRows" style="margin-top:8px"></div>
+        <div class="twocol">
+          <div class="tile green"><p class="k">Total pajak &amp; PNBP disetor</p><p class="v num" id="ppatTax">—</p><p class="s">PPh + BPHTB + PNBP</p></div>
+          <div class="tile dark"><p class="k">Total diterima PPAT (jasa AJB + lain)</p><p class="v num" id="ppatFee">—</p><p class="s" id="ppatFeeSub"></p></div>
+        </div>
+        <div class="detailbox"><p class="dh">Titik serah terima uang saat AJB</p><div id="ppatFlow"></div></div>
+        <p id="ppatNote" style="font-size:13px;color:var(--ink2);margin-top:12px"></p>
+      </section>
+
+      <section class="card panel">
+        <h3>Grafik garis — sensitifitas harga</h3>
+        <p class="psub">Net vendor vs modal buyer all-in saat harga per m² digeser dari Rp50.000 sampai Rp1.000.000. Titik sekarang ditandai. Garis putus-putus = target bersih vendor.</p>
+        <svg id="chartSvg" viewBox="0 0 720 300" role="img" aria-label="Diagram garis net vendor dan modal buyer terhadap harga per meter persegi" style="width:100%;height:auto;display:block;margin-top:10px"></svg>
+        <div class="legend" style="margin-top:8px">
+          <div class="it"><span class="dot" style="background:#1a7f4b"></span><span class="nm">Net vendor</span><span class="vl" id="lgNet">—</span></div>
+          <div class="it"><span class="dot" style="background:#d97706"></span><span class="nm">Modal buyer all-in</span><span class="vl" id="lgAllIn">—</span></div>
+        </div>
+        <p id="chartNote" style="font-size:12px;color:var(--ink3);margin-top:8px"></p>
+      </section>
+
+      <div class="actions no-print">
+        <button class="btn btn-dark grow" onclick="copyWA()">Salin untuk WhatsApp</button>
+        <button class="btn btn-white" onclick="cetak()">Cetak</button>
+        <button class="btn btn-white" onclick="resetDefault()">Reset</button>
+      </div>
+
+      <nav class="bottomnav no-print" aria-label="Navigasi cepat">
+        <button class="primary active" data-nav="home" onclick="navKe('home',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>Beranda</button>
+        <button data-nav="input" onclick="navKe('input',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Input</button>
+        <button data-nav="laporan" onclick="navKe('laporan',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>Laporan</button>
+        <button data-nav="wa" onclick="navKe('wa',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>WhatsApp</button>
+      </nav>
+    </div>
+  </div>
+
+  <p class="foot">Catatan: angka BPHTB dan PNBP adalah estimasi awal dengan tarif 5% untuk BPHTB dan NJOP/harga dibagi 1.000 untuk PNBP. Nilai resmi mengikuti validasi Bapenda dan BPN setempat, NJOP pada SPPT PBB tahun berjalan, serta ketentuan NPOPTKP daerah. Biaya AJB/jasa PPAT mengikuti kesepakatan dan batas peraturan jabatan PPAT. Data tersimpan hanya di perangkat ini (localStorage), bukan dikirim ke server.</p>
+  <footer class="sitefoot"><span>© 2026 <b>Fakhri (OSDY)</b> — Hak cipta dilindungi undang-undang.</span><span>Kalkulator Transaksi &amp; Legalitas Properti</span></footer>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js?v=9"></script>
 </body>
-
 </html>
