@@ -6,8 +6,29 @@ const parseNum = s => { s = (s || '').replace(/[^\d,]/g, ''); if (!s) return 0; 
 const pctFmt = n => n.toLocaleString('id-ID', { maximumFractionDigits: 2 }); // tampilan label/WA mengikuti angka: 2,5 tetap 2,5
 
 const DEFAULTS = { luas:'', hargaM2:'', njop:'', targetNet:'', feePct:'', pphPct:'', pbb:'', npopWar:'', jasaWar:'', skw:'', npopJb:'', ajbPct:'', ajbRp:'', biayaLain:'', bphtbPct:'', bphtbTest:'' };
-const LS_STATE = 'kalk-properti:v3:state', LS_SCN = 'kalk-properti:v3:scenarios';
+const LS_STATE = 'kalk-properti:v3:state';
 let jalur = 'beres', warisDitanggung = true, ajbMode = 'pct', bearer = 'buyer', activeTab = 'agen', C = {}, saveTimer = null;
+
+const THEME_STORAGE_KEY = 'kalk-properti:v3:theme';
+
+function syncThemeUI(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const button=$('themeToggle');
+  if(button){
+    button.setAttribute('aria-label',dark?'Aktifkan tema cerah':'Aktifkan tema gelap');
+    button.title=dark?'Beralih ke tema cerah':'Beralih ke tema gelap';
+  }
+  if($('themeLabel')) $('themeLabel').textContent=dark?'Tema cerah':'Tema gelap';
+}
+
+function toggleTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const next=dark?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem(THEME_STORAGE_KEY,next)}catch(e){}
+  syncThemeUI();
+  toast(next==='dark'?'Tema gelap aktif':'Tema cerah aktif');
+}
 
 function formatInput(el){
   // Persentase: MANUAL — yang diketik persis itu yang tampil (koma tidak ditambah/dihapus otomatis)
@@ -60,29 +81,12 @@ function saveNow(){ try{ localStorage.setItem(LS_STATE,JSON.stringify(collectSta
 function autosave(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,150) }
 window.addEventListener('beforeunload',saveNow);
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') saveNow() });
-function loadScenarios(){ try{return JSON.parse(localStorage.getItem(LS_SCN))||[]}catch(e){return[]} }
-function storeScenarios(l){ try{localStorage.setItem(LS_SCN,JSON.stringify(l))}catch(e){} }
-function saveScenario(){
-  const name=$('scnName').value.trim()||('Skenario '+(loadScenarios().length+1));
-  hitung(); const list=loadScenarios();
-  list.unshift({id:Date.now(),name,when:new Date().toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),jalur,state:collectState(),snap:{gross:C.gross,net:C.netVendor,allIn:C.allIn,margin:C.margin}});
-  storeScenarios(list.slice(0,30)); $('scnName').value=''; renderScenarios(); toast('Skenario “'+name+'” tersimpan');
-}
-function loadScenario(id){ const sc=loadScenarios().find(x=>x.id===id); if(!sc)return; applyState(sc.state); hitung(); autosave(); toast('Skenario “'+sc.name+'” dimuat'); }
-function deleteScenario(id){ storeScenarios(loadScenarios().filter(x=>x.id!==id)); renderScenarios(); toast('Skenario dihapus'); }
-function renderScenarios(){
-  const list=loadScenarios(),wrap=$('scnList');
-  if(!list.length){ wrap.innerHTML='<p class="empty">Belum ada skenario tersimpan.</p>'; return }
-  wrap.innerHTML=list.map(sc=>`<div class="scn"><div class="info"><p class="name">${sc.name.replace(/</g,'&lt;')}</p><p class="meta">${sc.when} • ${sc.jalur==='waris'?'Turun Waris':'Legalitas Beres'} • Gross ${fmt(sc.snap.gross)} • Net ${fmt(sc.snap.net)} • All-in ${fmt(sc.snap.allIn)}</p></div><button class="iconbtn" onclick="loadScenario(${sc.id})" title="Muat" aria-label="Muat skenario"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button><button class="iconbtn danger" onclick="deleteScenario(${sc.id})" title="Hapus" aria-label="Hapus skenario"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1-2 2h4a2 2 0 0 1 2 2"/></svg></button></div>`).join('');
-}
-
 document.querySelectorAll('.numin,.money').forEach(el=>{
   el.addEventListener('input',()=>{ el._pctDone=false; formatInput(el); hitung(); autosave() });
   el.addEventListener('focus',()=>el.select());
   el.addEventListener('blur',()=>{ el._pctDone=true; formatInput(el); hitung(); autosave() });
 });
 $('hargaSlider').addEventListener('input',e=>{ $('hargaM2').value=fmtNum(+e.target.value); hitung(); autosave() });
-$('scnName').addEventListener('keydown',e=>{ if(e.key==='Enter') saveScenario() });
 function syncSlider(){ const v=parseNum($('hargaM2').value),s=$('hargaSlider'); const c=Math.min(+s.max,Math.max(+s.min,v)); s.value=c; s.style.setProperty('--fill',((c-s.min)/(s.max-s.min)*100)+'%'); }
 function setJalur(m,btn){ jalur=m; syncJalurUI(); hitung(); autosave(); toast(m==='beres'?'Jalur Legalitas Beres: biaya waris/PBB dimatikan':'Jalur Turun Waris: biaya pra-AJB dihitung'); }
 function toggleWaris(){ warisDitanggung=!warisDitanggung; syncWarisToggle(); hitung(); autosave(); }
@@ -298,18 +302,20 @@ function buildWA(){
   return '*RINGKASAN AGEN (INTERNAL)* — '+jalurTxt+'\n\n• Harga Deal: '+fmt(c.gross)+'\n• Target Net Vendor: '+fmt(c.targetNet)+'\n• Fee Agen: '+fmt(c.fee)+'\n• PPh: '+fmt(c.pph)+(c.beres?'\n• Turun Waris & PBB: Rp0':''+'\n• Total Turun Waris & PBB: '+fmt(c.warisDipotong))+'\n• AJB Total '+fmt(c.ajbTotal)+' (vendor '+fmt(c.ajbVendor)+' / buyer '+fmt(c.ajbBuyer)+')\n• Net Vendor: '+fmt(c.netVendor)+'\n• Sisa Margin: '+fmtSigned(c.margin)+'\n\n*Bottom Price: '+fmt(c.bottomPrice)+' ('+fmt(c.bottomPerM2)+'/m²)*\n*Modal Buyer All-in: '+fmt(c.allIn)+'*';
 }
 async function copyWA(){ const text=buildWA(); try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()} toast('Ringkasan tersalin — siap ditempel ke WhatsApp'); }
-function cetak(){
-  try{ hitung(); window.print(); }
-  catch(e){ toast('Dialog cetak tidak terbuka — tekan Ctrl+P (Windows) atau Cmd+P (Mac)'); }
-}
 function resetDefault(){
+  if(!window.confirm('Reset semua isian kalkulator?\nData yang tersimpan otomatis akan dihapus.')) return;
   Object.keys(DEFAULTS).forEach(k=>$(k).value=DEFAULTS[k]);
   jalur='beres'; warisDitanggung=true; ajbMode='pct'; bearer='buyer';
+  activeTab='agen';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  ['agen','vendor','buyer','ppat'].forEach(x=>$('tab-'+x).hidden=x!==activeTab);
   syncJalurUI(); syncWarisToggle(); syncAjbUI(); syncBearerUI();
   try{localStorage.removeItem(LS_STATE)}catch(e){}
-  $('scnName').value=''; hitung(); toast('Semua isian dikosongkan — jalur Legalitas Beres');
+  hitung(); toast('Semua isian dikosongkan — jalur Legalitas Beres');
 }
 (function init(){
+  syncThemeUI();
+  try{localStorage.removeItem('kalk-properti:v3:scenarios')}catch(e){}
   let saved=null; try{saved=JSON.parse(localStorage.getItem(LS_STATE))}catch(e){}
   // migrasi dari v2 bila ada
   if(!saved){ try{saved=JSON.parse(localStorage.getItem('kalk-properti:v2:state'))}catch(e){} }
@@ -317,5 +323,5 @@ function resetDefault(){
   Object.keys(DEFAULTS).forEach(k=>{ if(saved&&saved[k]!=null)$(k).value=saved[k]; else if(!$(k).value)$(k).value=DEFAULTS[k] });
   document.querySelectorAll('.numin,.money').forEach(el=>{ el._pctDone=true; if(el.value)formatInput(el) });
   if(saved)$('autosaveNote').textContent='Data terakhir dipulihkan dari penyimpanan perangkat ini';
-  renderScenarios(); hitung();
+  hitung();
 })();
