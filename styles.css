@@ -1,5 +1,3 @@
-/* Neumorphism (Soft UI) — satu permukaan #E3E7EE, bayangan ganda: terang di kiri-atas, gelap di kanan-bawah.
-   Isian & tombol aktif = inset (pressed). Warna status tetap dipakai hanya untuk teks/angka agar terbaca. */
 :root{
   --base:#e3e7ee;
   --hi:#ffffff;
